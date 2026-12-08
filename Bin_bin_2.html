@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bin Bin Mart - Kho Sỉ & Lẻ Đặt Hàng Nhanh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #f5f5f5;
+      color: #222;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bg-shopee {
+      background: linear-gradient(135deg, #ee4d2d 0%, #ff6533 100%);
+    }
+    .text-shopee {
+      color: #ee4d2d;
+    }
+    .border-shopee {
+      border-color: #ee4d2d;
+    }
+  </style>
+</head>
+<body class="pb-24 max-w-md mx-auto bg-[#f5f5f5] min-h-screen shadow-xl relative">
+
+  <!-- 1. STICKY HEADER PHONG CÁCH SHOPEE -->
+  <header class="sticky top-0 z-30 bg-shopee text-white shadow-md">
+    <div class="px-3 pt-2.5 pb-1.5 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-white text-[#ee4d2d] font-extrabold flex items-center justify-center text-sm shadow-sm shrink-0">
+          BB
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base tracking-tight leading-none">BIN BIN MART</h1>
+            <span class="text-[10px] font-bold bg-yellow-300 text-red-900 px-1.5 py-0.5 rounded uppercase">Kho Sỉ</span>
+          </div>
+          <p class="text-[11px] text-orange-100 mt-0.5 truncate max-w-[205px]" id="headerSubtitle">Giá sỉ bậc thang 5–100+ sp & Thùng</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Nút làm mới dữ liệu từ Sheets -->
+        <button onclick="syncFromGoogleSheet(true)" id="syncQuickBtn" title="Cập nhật giá & ảnh mới nhất"
+          class="p-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <!-- Nút cấu hình cho chủ shop -->
+        <button onclick="openAdminModal()" title="Cấu hình Google Sheets & Drive"
+          class="p-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+
+        <!-- Nút Giỏ hàng -->
+        <button onclick="openCartSheet()" class="relative p-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="headerCartBadge" class="hidden absolute -top-1 -right-1 bg-yellow-300 text-red-900 text-[10px] font-extrabold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center border-2 border-[#ee4d2d]">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh tìm kiếm tức thì -->
+    <div class="px-3 pb-2">
+      <div class="relative flex items-center bg-white rounded-lg shadow-inner overflow-hidden">
+        <span class="pl-2.5 text-gray-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </span>
+        <input id="searchInput" type="text" placeholder="Tìm tên hàng, mã SKU (vd: guong go, G001)..."
+          class="w-full py-1.5 px-2 text-xs text-gray-800 placeholder-gray-400 focus:outline-none" />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden pr-2.5 text-gray-400 hover:text-gray-600 text-xs font-bold">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. THANH LỌC DANH MỤC (CATEGORY PILLS) -->
+    <div class="bg-white text-gray-700 border-b border-gray-200 px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="categoryBar">
+      <!-- Render bằng JS -->
+    </div>
+  </header>
+
+  <!-- THANH ĐIỀU KHIỂN HIỂN THỊ: SỐ MÃ HÀNG + CHUYỂN NHANH 2 / 3 / 4 CỘT -->
+  <div class="bg-orange-50/90 border-b border-orange-200 px-2.5 py-1.5 flex items-center justify-between text-[11px] text-orange-900">
+    <div class="flex items-center gap-1.5 truncate">
+      <span class="font-bold text-[#ee4d2d]" id="productCountLabel">24 mã</span>
+      <span class="text-gray-400">•</span>
+      <span class="truncate text-gray-600">Bấm vào ảnh để xem bảng giá sỉ</span>
+    </div>
+
+    <!-- Bộ chọn lưới cột -->
+    <div class="flex items-center bg-white border border-orange-200 rounded-lg p-0.5 shrink-0 shadow-2xs">
+      <button onclick="setGridCols(2)" id="colBtn2" class="px-1.5 py-0.5 rounded text-[10px] font-bold text-gray-500 transition">2x2</button>
+      <button onclick="setGridCols(3)" id="colBtn3" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-shopee text-white transition">3x3</button>
+      <button onclick="setGridCols(4)" id="colBtn4" class="px-1.5 py-0.5 rounded text-[10px] font-bold text-gray-500 transition">4x4</button>
+    </div>
+  </div>
+
+  <!-- 3. LƯỚI SẢN PHẨM (MẶC ĐỊNH 3 CỘT 3x3) -->
+  <main class="p-1.5">
+    <div id="productGrid" class="grid grid-cols-3 gap-1.5">
+      <!-- Render thẻ sản phẩm bằng JS -->
+    </div>
+
+    <!-- Nút / Điểm kích hoạt tải thêm cho 800+ sản phẩm -->
+    <div id="loadMoreTrigger" class="py-4 text-center hidden">
+      <button onclick="loadMoreProducts()" class="px-4 py-1.5 bg-white border border-gray-300 text-gray-700 text-xs font-semibold rounded-full shadow-sm active:scale-95">
+        Tải thêm sản phẩm (<span id="remainingCount">0</span> mã còn lại)
+      </button>
+    </div>
+
+    <!-- Trạng thái không tìm thấy sản phẩm -->
+    <div id="emptyState" class="hidden py-14 text-center px-4">
+      <div class="text-4xl mb-2">🔍</div>
+      <p class="font-semibold text-gray-700 text-sm">Không tìm thấy sản phẩm phù hợp</p>
+      <p class="text-xs text-gray-500 mt-1">Thử tìm bằng từ khóa không dấu hoặc mã SKU (vd: G001)</p>
+      <button onclick="resetFilters()" class="mt-3 px-4 py-1.5 bg-shopee text-white text-xs font-semibold rounded-full shadow">
+        Xem tất cả sản phẩm
+      </button>
+    </div>
+  </main>
+
+  <!-- 4. THANH THANH TOÁN CỐ ĐỊNH Ở ĐÁY MÀN HÌNH -->
+  <div id="bottomCheckoutBar" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] z-20 px-3 py-2 flex items-center justify-between">
+    <div onclick="openCartSheet()" class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+      <div class="relative bg-orange-100 p-2 rounded-xl text-[#ee4d2d] shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <span id="bottomCartQty" class="absolute -top-1.5 -right-1.5 bg-[#ee4d2d] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">
+          0
+        </span>
+      </div>
+      <div class="min-w-0">
+        <div class="text-[11px] text-gray-500 leading-tight">Tạm tính (<span id="bottomItemTypes">0</span> mã)</div>
+        <div id="bottomTotalAmount" class="font-extrabold text-base text-[#ee4d2d] leading-tight truncate">0đ</div>
+        <div id="bottomSavedBadge" class="hidden text-[10px] font-semibold text-emerald-600 truncate">
+          Tiết kiệm 0đ nhờ giá sỉ
+        </div>
+      </div>
+    </div>
+
+    <button onclick="openCartSheet()" id="bottomOrderBtn"
+      class="bg-shopee text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md active:scale-95 transition flex items-center gap-1 shrink-0">
+      <span>Xem giỏ & Đặt</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- MODAL CHI TIẾT SẢN PHẨM & BẢNG GIÁ SỈ BẬC THANG -->
+  <div id="productDetailModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-3" onclick="if(event.target===this) closeProductDetail()">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="relative bg-gray-100 h-56 shrink-0 flex items-center justify-center overflow-hidden">
+        <img id="detailImg" src="" alt="" class="w-full h-full object-contain bg-white" />
+        <button onclick="closeProductDetail()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white font-bold flex items-center justify-center">✕</button>
+        <span id="detailSkuBadge" class="absolute bottom-2.5 left-3 bg-gray-900/80 text-white text-xs font-bold px-2.5 py-1 rounded-lg">SKU: G001</span>
+        <span id="detailBoxSpecBadge" class="absolute bottom-2.5 right-3 bg-orange-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Thùng: 100 sp</span>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div>
+          <span id="detailCategory" class="text-[11px] font-bold text-[#ee4d2d] bg-orange-50 px-2 py-0.5 rounded">Gương</span>
+          <h3 id="detailName" class="font-bold text-base text-gray-900 mt-1 leading-snug">Tên sản phẩm</h3>
+        </div>
+
+        <!-- Bảng nấc giá sỉ bậc thang -->
+        <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-gray-800">📊 Bảng giá sỉ theo số lượng (Bấm chọn nhanh):</span>
+          </div>
+          <div id="detailTierGrid" class="grid grid-cols-3 gap-1.5">
+            <!-- Render các nấc 5, 10, 30, 50, 100, Thùng -->
+          </div>
+        </div>
+
+        <!-- Bộ chỉnh số lượng tùy ý -->
+        <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <div>
+            <div class="text-xs text-gray-500">Đơn giá áp dụng hiện tại:</div>
+            <div id="detailCurrentUnitPrice" class="font-extrabold text-base text-[#ee4d2d]">0đ / sp</div>
+            <div id="detailCurrentTierLabel" class="text-[11px] font-semibold text-emerald-600">Mức giá 5 pcs</div>
+          </div>
+
+          <div class="flex items-center border-2 border-[#ee4d2d] rounded-xl overflow-hidden bg-white h-10">
+            <button onclick="adjustDetailQty(-1)" class="w-10 h-full font-extrabold text-lg text-[#ee4d2d] active:bg-orange-100">−</button>
+            <input id="detailQtyInput" type="number" min="0" value="0" onchange="setDetailQtyDirect(this.value)"
+              class="w-14 text-center font-extrabold text-sm text-gray-900 focus:outline-none" />
+            <button onclick="adjustDetailQty(1)" class="w-10 h-full bg-shopee text-white font-extrabold text-lg active:opacity-85">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 border-t border-gray-200 bg-white shrink-0">
+        <button onclick="closeProductDetail()" class="w-full py-2.5 bg-shopee text-white font-bold text-sm rounded-xl shadow">
+          Xác nhận & Tiếp tục chọn hàng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: GIỎ HÀNG & FORM ĐẶT HÀNG -->
+  <div id="cartSheetOverlay" class="fixed inset-0 bg-black/50 z-40 hidden sheet-backdrop opacity-0" onclick="closeCartSheet()"></div>
+  <div id="cartSheetPanel" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-2xl z-50 translate-y-full sheet-panel max-h-[92vh] flex flex-col shadow-2xl">
+    <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold text-base text-gray-800">Giỏ hàng Bin Bin Mart</span>
+        <span id="sheetCartCount" class="text-xs font-bold bg-orange-100 text-[#ee4d2d] px-2 py-0.5 rounded-full">0 sp</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="clearCart()" class="text-xs text-gray-400 hover:text-red-500 font-medium">Xóa hết</button>
+        <button onclick="closeCartSheet()" class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+    </div>
+
+    <div class="overflow-y-auto px-4 py-3 space-y-4 flex-1">
+      <div id="cartItemsList" class="space-y-2.5">
+        <!-- Render bằng JS -->
+      </div>
+
+      <!-- Form thông tin nhận hàng thông minh -->
+      <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-gray-800">📍 Thông tin nhận hàng</h3>
+          <span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">
+            Tự lưu cho lần sau
+          </span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Họ tên người nhận <span class="text-red-500">*</span></label>
+          <input id="custName" type="text" placeholder="Ví dụ: Chị Lan / Anh Minh"
+            class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#ee4d2d]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Số điện thoại Zalo / Nhận hàng <span class="text-red-500">*</span></label>
+          <input id="custPhone" type="tel" inputmode="numeric" placeholder="Ví dụ: 0912345678"
+            class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#ee4d2d]" />
+          <p id="phoneHint" class="text-[11px] text-gray-400 mt-0.5">Chuẩn hóa 10 số, giữ nguyên số 0 đầu</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Địa chỉ nhận hàng (2 cấp) <span class="text-red-500">*</span></label>
+          <textarea id="custAddress" rows="2" placeholder="Số nhà/Đường/Thôn, Phường/Xã, Tỉnh/Thành phố (Ví dụ: Số 12 Ngõ 5 Đường An Khánh, Xã An Khánh, Hà Nội)"
+            class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#ee4d2d]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Ghi chú cho shop (tùy chọn)</label>
+          <input id="custNote" type="text" placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao..."
+            class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#ee4d2d]" />
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3.5 border-t border-gray-200 bg-white shrink-0 space-y-2">
+      <div class="flex items-center justify-between text-xs text-gray-600">
+        <span>Tiết kiệm so với giá lẻ (5 pcs):</span>
+        <span id="sheetSavedAmount" class="font-bold text-emerald-600">0đ</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-sm text-gray-800">Tổng thanh toán (COD):</span>
+        <span id="sheetTotalAmount" class="font-extrabold text-xl text-[#ee4d2d]">0đ</span>
+      </div>
+      <button onclick="submitOrder()" id="submitOrderBtn"
+        class="w-full py-3 bg-shopee text-white font-extrabold text-sm rounded-xl shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
+        <span>ĐẶT HÀNG NGAY</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL THÀNH CÔNG & COPY ĐƠN GỬI ZALO + XUẤT CSV -->
+  <div id="successModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-emerald-600 text-white p-4 text-center shrink-0">
+        <div class="w-12 h-12 bg-white text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-extrabold shadow mb-2">
+          ✓
+        </div>
+        <h2 class="font-extrabold text-lg">ĐẶT HÀNG THÀNH CÔNG!</h2>
+        <p id="orderSyncStatus" class="text-xs text-emerald-100 mt-0.5">Đơn hàng đã sẵn sàng gửi Zalo</p>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-gray-500 uppercase">Tóm tắt hóa đơn</span>
+            <span id="successOrderCode" class="text-xs font-extrabold text-[#ee4d2d] bg-orange-50 px-2 py-0.5 rounded border border-orange-200">BBM-0000</span>
+          </div>
+          <pre id="orderReceiptPreview" class="text-xs text-gray-800 whitespace-pre-wrap font-sans leading-relaxed bg-white p-2.5 rounded-lg border border-gray-200 max-h-56 overflow-y-auto"></pre>
+        </div>
+
+        <div class="space-y-2">
+          <button onclick="copyOrderToZalo()"
+            class="w-full py-3 bg-[#0068ff] hover:bg-blue-600 text-white font-bold text-sm rounded-xl shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+            <span>📋 Copy đơn gửi Zalo cho Shop</span>
+          </button>
+
+          <button onclick="downloadOrderCSV()"
+            class="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5">
+            <span>📊 Tải bảng kê đơn (.CSV chuẩn Excel)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 border-t border-gray-100 bg-gray-50 shrink-0">
+        <button onclick="closeSuccessModal()" class="w-full py-2 text-xs font-bold text-gray-600 hover:text-gray-900">
+          Tiếp tục mua thêm hàng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH CHỦ SHOP (GOOGLE SHEETS + GOOGLE DRIVE LÀM ẢNH TỔNG) -->
+  <div id="adminModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-gray-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-bold text-sm">⚙️ Đồng bộ Google Sheets & Drive (800+ SP)</h2>
+          <p class="text-[11px] text-gray-400">Kết nối trực tiếp Danh_Sach_San_Pham & Thư mục ảnh</p>
+        </div>
+        <button onclick="closeAdminModal()" class="w-7 h-7 rounded-full bg-white/10 text-white flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1 text-xs">
+        <!-- Bước 1: URL Google Apps Script đồng bộ 2 chiều -->
+        <div class="bg-blue-50/70 border border-blue-200 p-3 rounded-xl space-y-2">
+          <label class="font-bold text-blue-950 block">1. URL Google Apps Script Web App (Khuyên dùng - Đồng bộ cả Giá & Ảnh Drive)</label>
+          <p class="text-[11px] text-blue-800 leading-relaxed">
+            Dán URL Web App từ Google Sheets của bạn. Web sẽ tự đọc sheet <b>Data</b>, lấy ảnh từ thư mục <b>LÀM ẢNH TỔNG</b> và ghi đơn mới thẳng vào sheet <b>Don_Hang</b>.
+          </p>
+          <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:border-[#ee4d2d]" />
+          <div class="flex gap-2">
+            <button onclick="testAndSyncAppsScript()" class="flex-1 py-2 bg-[#0068ff] text-white font-bold rounded-lg shadow-sm">
+              Nạp 800+ SP & Ảnh ngay
+            </button>
+            <button onclick="toggleAppsScriptCode()" class="px-2.5 py-2 bg-white border border-blue-300 text-blue-800 font-bold rounded-lg">
+              Lấy Code Script
+            </button>
+          </div>
+
+          <!-- Hộp mã Google Apps Script hoàn chỉnh -->
+          <div id="appsScriptBox" class="hidden mt-2 bg-gray-900 text-emerald-300 p-2.5 rounded-lg relative">
+            <button onclick="copyAppsScriptCode()" class="absolute top-2 right-2 bg-emerald-500 text-gray-950 px-2 py-0.5 rounded text-[10px] font-extrabold">
+              Copy Code
+            </button>
+            <pre id="appsScriptCodeText" class="text-[10px] overflow-x-auto leading-relaxed pt-4">// Dán vào Tiện ích mở rộng > Apps Script trong file Danh_Sach_San_Pham
+const FOLDER_NAME = "LÀM ẢNH TỔNG";
+const DATA_SHEET = "Data";
+const ORDER_SHEET = "Don_Hang";
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(DATA_SHEET) || ss.getSheets()[0];
+  const rows = sheet.getDataRange().getValues();
+  
+  // Quét map tên ảnh -> link thumbnail Google Drive tốc độ cao
+  const imgMap = {};
+  const folders = DriveApp.getFoldersByName(FOLDER_NAME);
+  if (folders.hasNext()) {
+    const files = folders.next().getFiles();
+    while (files.hasNext()) {
+      const f = files.next();
+      const name = f.getName().trim();
+      const nameNoExt = name.replace(/\.[^/.]+$/, "");
+      const url = "https://lh3.googleusercontent.com/d/" + f.getId() + "=s400";
+      imgMap[name.toLowerCase()] = url;
+      imgMap[nameNoExt.toLowerCase()] = url;
+    }
+  }
+
+  const headers = rows[0].map(h => String(h).trim().toLowerCase());
+  const products = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = r[idx]);
+    const sku = String(obj["mã sản phẩm"] || "").trim();
+    const name = String(obj["tên sản phẩm"] || "").trim();
+    if (!sku && !name) continue;
+    
+    const imgKey = String(obj["tên ảnh"] || sku).trim().toLowerCase();
+    const imgNoExt = imgKey.replace(/\.[^/.]+$/, "");
+    obj.imageUrl = imgMap[imgKey] || imgMap[imgNoExt] || "";
+    products.push(obj);
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok", products }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(ORDER_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(ORDER_SHEET);
+    sheet.appendRow(["Thời gian đặt đơn","Người nhận","SĐT","Địa chỉ 2 cấp","Mã SKU","Tên Sản Phẩm","Đơn Giá","Số Lượng","Thành tiền","Tổng Đơn (COD)","Ghi chú"]);
+  }
+  const d = JSON.parse(e.postData.contents);
+  d.items.forEach(item => {
+    sheet.appendRow([
+      d.orderTime,
+      d.customerName,
+      "'" + d.customerPhone,
+      d.customerAddress,
+      item.sku,
+      item.name,
+      item.unitPrice,
+      item.qty,
+      item.lineTotal,
+      d.totalAmount,
+      d.note || ""
+    ]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+
+        <!-- Bước 2: Link Google Sheets công khai (Dự phòng chỉ đọc giá) -->
+        <div class="space-y-1.5">
+          <label class="font-bold text-gray-800 block">2. Link Google Sheets công khai (Nếu chỉ cần đọc nhanh bảng giá)</label>
+          <input id="googleSheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/1ABC.../edit"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#ee4d2d]" />
+          <div class="flex gap-2 pt-1">
+            <button onclick="loadFromPublicGoogleSheet()" class="flex-1 py-2 bg-shopee text-white font-bold rounded-lg shadow-sm">
+              Đọc từ Link Sheets
+            </button>
+            <button onclick="resetToSampleProducts()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-lg">
+              24 SP mẫu
+            </button>
+          </div>
+        </div>
+
+        <!-- Bước 3: Thư mục ảnh dự phòng -->
+        <div class="space-y-1.5">
+          <label class="font-bold text-gray-800 block">3. Tiền tố thư mục ảnh dự phòng (khi không dùng Drive)</label>
+          <input id="imageBasePrefixInput" type="text" placeholder="./images/"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#ee4d2d]" />
+          <p class="text-[11px] text-gray-500">Nếu bạn tải thư mục ảnh lên cùng hosting với file web, hãy điền <code class="bg-gray-100 px-1">./images/</code>.</p>
+        </div>
+      </div>
+
+      <div class="p-3 bg-gray-50 border-t border-gray-200 flex gap-2 shrink-0">
+        <button onclick="saveAdminSettings()" class="flex-1 py-2.5 bg-gray-900 text-white font-bold text-xs rounded-xl">
+          Lưu cấu hình
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO NHANH -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastMessage" class="bg-gray-900/95 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl whitespace-nowrap">
+      Thông báo
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU KHỞI TẠO 24 SẢN PHẨM THỰC TẾ TỪ FILE Danh_Sach_San_Pham.xlsx
+    // =========================================================================
+    const SAMPLE_PRODUCTS = [
+      { sku: "G001", category: "Gương", name: "Gương gỗ để bàn phong cách Hàn Quốc", boxQty: 60, priceBox: 18500, price100: 19500, price50: 21000, price30: 22500, price10: 24000, price5: 26000, imageName: "G001.jpg" },
+      { sku: "G002", category: "Gương", name: "Gương gỗ tròn xoay 360 độ để bàn", boxQty: 60, priceBox: 21000, price100: 22000, price50: 23500, price30: 25000, price10: 27000, price5: 29000, imageName: "G002.jpg" },
+      { sku: "G003", category: "Gương", name: "Gương bọc da gấp gọn cao cấp", boxQty: 100, priceBox: 14500, price100: 15500, price50: 16500, price30: 18000, price10: 19500, price5: 22000, imageName: "G003.jpg" },
+      { sku: "G004", category: "Gương", name: "Gương đám mây để bàn decor dễ thương", boxQty: 80, priceBox: 16000, price100: 17000, price50: 18500, price30: 20000, price10: 21500, price5: 24000, imageName: "G004.jpg" },
+      { sku: "G005", category: "Gương", name: "Gương lúa mạch tròn tai mèo để bàn", boxQty: 100, priceBox: 11500, price100: 12500, price50: 13500, price30: 14500, price10: 16000, price5: 18000, imageName: "G005.jpg" },
+      { sku: "G006", category: "Gương", name: "Gương để bàn có chân gập tiện lợi", boxQty: 120, priceBox: 9500, price100: 10500, price50: 11500, price30: 12500, price10: 14000, price5: 16000, imageName: "G006.jpg" },
+      { sku: "G007", category: "Gương", name: "Gương lúa mạch vuông tai thỏ", boxQty: 100, priceBox: 12000, price100: 13000, price50: 14000, price30: 15000, price10: 16500, price5: 19000, imageName: "G007.jpg" },
+      { sku: "G008", category: "Gương", name: "Gương gấp gọn cầm tay bỏ túi", boxQty: 200, priceBox: 6500, price100: 7000, price50: 7800, price30: 8500, price10: 9500, price5: 11000, imageName: "G008.jpg" },
+      { sku: "G009", category: "Gương", name: "Gương gấu để bàn tai tròn xinh xắn", boxQty: 80, priceBox: 15000, price100: 16000, price50: 17500, price30: 19000, price10: 20500, price5: 23000, imageName: "G009.jpg" },
+      { sku: "G010", category: "Gương", name: "Gương kèm lược mini bỏ túi 2 trong 1", boxQty: 240, priceBox: 5500, price100: 6000, price50: 6800, price30: 7500, price10: 8500, price5: 10000, imageName: "G010.jpg" },
+      { sku: "G011", category: "Gương", name: "Gương để bàn Hello Kitty hình mèo", boxQty: 60, priceBox: 22000, price100: 23500, price50: 25000, price30: 27000, price10: 29000, price5: 32000, imageName: "G011.jpg" },
+      { sku: "G012", category: "Gương", name: "Gương gấp gọn bìa giấy họa tiết vintage", boxQty: 150, priceBox: 8500, price100: 9200, price50: 10000, price30: 11000, price10: 12500, price5: 14500, imageName: "G012.jpg" },
+      { sku: "G013", category: "Gương", name: "Gương gấu kèm ngăn để đồ trang sức", boxQty: 48, priceBox: 26000, price100: 27500, price50: 29000, price30: 31000, price10: 33500, price5: 36000, imageName: "G013.jpg" },
+      { sku: "B001", category: "bông", name: "Bông tẩy trang 222 miếng cotton 3 lớp", boxQty: 60, priceBox: 14500, price100: 15500, price50: 16500, price30: 17500, price10: 19000, price5: 21000, imageName: "B001.jpg" },
+      { sku: "B002", category: "bông", name: "Bông mút tán nền hồ lô siêu mềm mịn", boxQty: 200, priceBox: 4800, price100: 5200, price50: 5800, price30: 6500, price10: 7500, price5: 9000, imageName: "B002.jpg" },
+      { sku: "GD01", category: "gia dụng", name: "Hộp đựng giấy ăn để bàn nắp gỗ sang trọng", boxQty: 40, priceBox: 24000, price100: 25500, price50: 27000, price30: 29000, price10: 31000, price5: 34000, imageName: "GD01.jpg" },
+      { sku: "GD02", category: "gia dụng", name: "Móc treo quần áo chống trượt set 10 chiếc", boxQty: 50, priceBox: 19000, price100: 20500, price50: 22000, price30: 23500, price10: 25000, price5: 28000, imageName: "GD02.jpg" },
+      { sku: "K001", category: "khăn", name: "Khăn mặt nén du lịch bịch 20 viên tiện lợi", boxQty: 100, priceBox: 12500, price100: 13500, price50: 14500, price30: 15500, price10: 17000, price5: 19000, imageName: "K001.jpg" },
+      { sku: "MP01", category: "mỹ phẩm", name: "Son dưỡng môi không màu cấp ẩm ban đêm", boxQty: 144, priceBox: 9800, price100: 10500, price50: 11500, price30: 12500, price10: 14000, price5: 16000, imageName: "MP01.jpg" },
+      { sku: "PKT01", category: "phụ kiện tóc", name: "Kẹp càng cua nhám Hàn Quốc 11cm nhiều màu", boxQty: 300, priceBox: 3500, price100: 3900, price50: 4400, price30: 4900, price10: 5500, price5: 7000, imageName: "PKT01.jpg" },
+      { sku: "PKT02", category: "phụ kiện tóc", name: "Set 100 dây buộc tóc chun đen đựng túi zip", boxQty: 200, priceBox: 4200, price100: 4600, price50: 5200, price30: 5800, price10: 6500, price5: 8000, imageName: "PKT02.jpg" },
+      { sku: "PK01", category: "pk", name: "Túi đựng mỹ phẩm trong suốt chống nước", boxQty: 120, priceBox: 11000, price100: 11800, price50: 12800, price30: 13800, price10: 15000, price5: 17500, imageName: "PK01.jpg" },
+      { sku: "TD01", category: "pk trang điểm", name: "Bộ cọ trang điểm cá nhân 8 cây kèm túi da", boxQty: 100, priceBox: 16500, price100: 17500, price50: 19000, price30: 20500, price10: 22500, price5: 25000, imageName: "TD01.jpg" },
+      { sku: "DC01", category: "đồ chơi", name: "Đồ chơi vịt vàng đội mũ bảo hiểm gắn xe", boxQty: 200, priceBox: 7500, price100: 8200, price50: 9000, price30: 9800, price10: 11000, price5: 13000, imageName: "DC01.jpg" }
+    ];
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI (STATE) & PHÂN TRANG CHO 800+ SẢN PHẨM
+    // =========================================================================
+    let products = [];
+    let filteredProducts = [];
+    let cart = {}; // { [sku]: qty }
+    let activeCategory = "Tất cả";
+    let searchQuery = "";
+    let gridCols = 3; // Mặc định 3x3
+    let visibleLimit = 36; // Hiển thị 36 sp/lượt, tự động nạp thêm khi cuộn
+    const PAGE_SIZE = 36;
+    let currentDetailSku = null;
+    let lastCompletedOrder = null;
+
+    const STORAGE_KEYS = {
+      PRODUCTS: "bbm_v2_products",
+      CART: "bbm_v2_cart",
+      CUSTOMER: "bbm_v2_customer",
+      APPS_SCRIPT_URL: "bbm_v2_script_url",
+      SHEET_URL: "bbm_v2_sheet_url",
+      IMG_PREFIX: "bbm_v2_img_prefix",
+      GRID_COLS: "bbm_v2_grid_cols"
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedState();
+      renderCategories();
+      applyFilterAndRender(true);
+      updateCartUI();
+      setupSearchListener();
+      setupCustomerAutoSave();
+      setupInfiniteScroll();
+
+      // Tự động đồng bộ nền nếu đã lưu URL Apps Script
+      const savedScriptUrl = localStorage.getItem(STORAGE_KEYS.APPS_SCRIPT_URL);
+      if (savedScriptUrl) {
+        syncFromGoogleSheet(false);
+      }
+    });
+
+    function loadSavedState() {
+      const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+      if (savedProducts) {
+        try {
+          const parsed = JSON.parse(savedProducts);
+          products = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...SAMPLE_PRODUCTS];
+        } catch (e) {
+          products = [...SAMPLE_PRODUCTS];
+        }
+      } else {
+        products = [...SAMPLE_PRODUCTS];
+      }
+
+      const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+      if (savedCart) {
+        try { cart = JSON.parse(savedCart) || {}; } catch (e) { cart = {}; }
+      }
+
+      const savedCust = localStorage.getItem(STORAGE_KEYS.CUSTOMER);
+      if (savedCust) {
+        try {
+          const c = JSON.parse(savedCust);
+          document.getElementById("custName").value = c.name || "";
+          document.getElementById("custPhone").value = c.phone || "";
+          document.getElementById("custAddress").value = c.address || "";
+          document.getElementById("custNote").value = c.note || "";
+        } catch (e) {}
+      }
+
+      const savedCols = Number(localStorage.getItem(STORAGE_KEYS.GRID_COLS));
+      if ([2, 3, 4].includes(savedCols)) {
+        gridCols = savedCols;
+      }
+      updateGridColsButtons();
+
+      document.getElementById("appsScriptUrlInput").value = localStorage.getItem(STORAGE_KEYS.APPS_SCRIPT_URL) || "";
+      document.getElementById("googleSheetUrlInput").value = localStorage.getItem(STORAGE_KEYS.SHEET_URL) || "";
+      document.getElementById("imageBasePrefixInput").value = localStorage.getItem(STORAGE_KEYS.IMG_PREFIX) || "./images/";
+    }
+
+    // =========================================================================
+    // 3. LOGIC TÍNH GIÁ SỈ BẬC THANG CHÍNH XÁC THEO FILE EXCEL BIN BIN MART
+    // =========================================================================
+    function getTierPricing(product, qty) {
+      const basePrice = product.price5 || product.price10 || product.priceBox || 0;
+      const effectiveQty = qty > 0 ? qty : 1;
+
+      // Thứ tự ưu tiên từ cao xuống thấp: Nguyên thùng -> 100 -> 50 -> 30 -> 10 -> 5
+      if (product.boxQty > 0 && effectiveQty >= product.boxQty && product.priceBox > 0) {
+        return {
+          unitPrice: product.priceBox,
+          tierLabel: `Giá Thùng (${product.boxQty} sp)`,
+          basePrice,
+          isDiscounted: product.priceBox < basePrice
+        };
+      }
+      if (effectiveQty >= 100 && product.price100 > 0) {
+        return {
+          unitPrice: product.price100,
+          tierLabel: "Giá sỉ 100+ pcs",
+          basePrice,
+          isDiscounted: product.price100 < basePrice
+        };
+      }
+      if (effectiveQty >= 50 && product.price50 > 0) {
+        return {
+          unitPrice: product.price50,
+          tierLabel: "Giá sỉ 50+ pcs",
+          basePrice,
+          isDiscounted: product.price50 < basePrice
+        };
+      }
+      if (effectiveQty >= 30 && product.price30 > 0) {
+        return {
+          unitPrice: product.price30,
+          tierLabel: "Giá sỉ 30+ pcs",
+          basePrice,
+          isDiscounted: product.price30 < basePrice
+        };
+      }
+      if (effectiveQty >= 10 && product.price10 > 0) {
+        return {
+          unitPrice: product.price10,
+          tierLabel: "Giá sỉ 10+ pcs",
+          basePrice,
+          isDiscounted: product.price10 < basePrice
+        };
+      }
+      return {
+        unitPrice: basePrice,
+        tierLabel: effectiveQty >= 5 ? "Giá sỉ 5+ pcs" : "Giá khởi điểm (5 pcs)",
+        basePrice,
+        isDiscounted: false
+      };
+    }
+
+    // =========================================================================
+    // 4. XỬ LÝ LINK ẢNH & PLACEHOLDER FALLBACK
+    // =========================================================================
+    function resolveProductImage(p) {
+      if (p.imageUrl && p.imageUrl.startsWith("http")) {
+        return p.imageUrl;
+      }
+      const prefix = (localStorage.getItem(STORAGE_KEYS.IMG_PREFIX) || "").trim();
+      if (prefix && p.imageName) {
+        const cleanPrefix = prefix.endsWith("/") ? prefix : prefix + "/";
+        return cleanPrefix + p.imageName;
+      }
+      return buildPlaceholderUrl(p);
+    }
+
+    function buildPlaceholderUrl(p) {
+      const label = `${p.sku}\n${(p.name || "").slice(0, 18)}`;
+      return `https://placehold.co/320x320/fff3ed/ee4d2d?text=${encodeURIComponent(label)}`;
+    }
+
+    // =========================================================================
+    // 5. TIỆN ÍCH TIẾNG VIỆT KHÔNG DẤU, TIỀN TỆ & SĐT
+    // =========================================================================
+    function removeVietnameseTones(str) {
+      return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+    }
+
+    function formatCurrency(num) {
+      return Number(num || 0).toLocaleString("vi-VN") + "đ";
+    }
+
+    function normalizePhone(raw) {
+      let digits = (raw || "").replace(/\D/g, "");
+      if (digits.startsWith("84") && digits.length >= 11) {
+        digits = "0" + digits.slice(2);
+      } else if (digits.length === 9 && !digits.startsWith("0")) {
+        digits = "0" + digits;
+      }
+      return digits.slice(0, 10);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      const text = document.getElementById("toastMessage");
+      text.textContent = msg;
+      box.classList.remove("opacity-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 6. DANH MỤC ĐỘNG TỪ DỮ LIỆU & TÌM KIẾM TỨC THÌ
+    // =========================================================================
+    function renderCategories() {
+      const fixedOrder = ["Tất cả", "Gương", "bông", "gia dụng", "khăn", "mỹ phẩm", "phụ kiện tóc", "pk", "pk trang điểm", "đồ chơi"];
+      const dynamicCats = new Set(["Tất cả"]);
+      fixedOrder.forEach(c => {
+        if (c === "Tất cả" || products.some(p => (p.category || "").toLowerCase() === c.toLowerCase())) {
+          dynamicCats.add(c);
+        }
+      });
+      products.forEach(p => {
+        if (p.category && p.category.trim()) {
+          dynamicCats.add(p.category.trim());
+        }
+      });
+
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = Array.from(dynamicCats).map(cat => {
+        const isActive = cat.toLowerCase() === activeCategory.toLowerCase();
+        const displayLabel = cat.charAt(0).toUpperCase() + cat.slice(1);
+        return `
+          <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition ${
+              isActive
+                ? "bg-shopee text-white shadow-xs"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }">
+            ${displayLabel}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      applyFilterAndRender(true);
+    }
+
+    function setupSearchListener() {
+      const input = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      input.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        clearBtn.classList.toggle("hidden", !searchQuery);
+        applyFilterAndRender(true);
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      searchQuery = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      applyFilterAndRender(true);
+    }
+
+    function resetFilters() {
+      activeCategory = "Tất cả";
+      clearSearch();
+      renderCategories();
+      applyFilterAndRender(true);
+    }
+
+    // =========================================================================
+    // 7. CHUYỂN ĐỔI LƯỚI 2x2 / 3x3 / 4x4 & INFINITE SCROLL CHO 800+ MÃ
+    // =========================================================================
+    function setGridCols(cols) {
+      gridCols = cols;
+      localStorage.setItem(STORAGE_KEYS.GRID_COLS, String(cols));
+      updateGridColsButtons();
+      renderProductGrid();
+    }
+
+    function updateGridColsButtons() {
+      [2, 3, 4].forEach(c => {
+        const btn = document.getElementById(`colBtn${c}`);
+        if (!btn) return;
+        if (c === gridCols) {
+          btn.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-shopee text-white transition";
+        } else {
+          btn.className = "px-1.5 py-0.5 rounded text-[10px] font-bold text-gray-500 hover:text-gray-800 transition";
+        }
+      });
+    }
+
+    function applyFilterAndRender(resetPagination = true) {
+      if (resetPagination) {
+        visibleLimit = PAGE_SIZE;
+      }
+      const q = removeVietnameseTones(searchQuery);
+      filteredProducts = products.filter(p => {
+        if (activeCategory !== "Tất cả") {
+          if ((p.category || "").toLowerCase() !== activeCategory.toLowerCase()) return false;
+        }
+        if (q) {
+          const nameNorm = removeVietnameseTones(p.name);
+          const skuNorm = removeVietnameseTones(p.sku);
+          return nameNorm.includes(q) || skuNorm.includes(q);
+        }
+        return true;
+      });
+
+      document.getElementById("productCountLabel").textContent = `${filteredProducts.length} mã`;
+      renderProductGrid();
+    }
+
+    function setupInfiniteScroll() {
+      window.addEventListener("scroll", () => {
+        if (visibleLimit >= filteredProducts.length) return;
+        const scrollBottom = window.innerHeight + window.scrollY;
+        const docHeight = document.documentElement.offsetHeight;
+        if (scrollBottom >= docHeight - 350) {
+          loadMoreProducts();
+        }
+      }, { passive: true });
+    }
+
+    function loadMoreProducts() {
+      if (visibleLimit >= filteredProducts.length) return;
+      visibleLimit += PAGE_SIZE;
+      renderProductGrid();
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById("productGrid");
+      const emptyState = document.getElementById("emptyState");
+      const loadMoreTrigger = document.getElementById("loadMoreTrigger");
+
+      // Cập nhật class cột lưới
+      const colClassMap = {
+        2: "grid grid-cols-2 gap-2",
+        3: "grid grid-cols-3 gap-1.5",
+        4: "grid grid-cols-4 gap-1"
+      };
+      grid.className = colClassMap[gridCols] || colClassMap[3];
+
+      if (filteredProducts.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        loadMoreTrigger.classList.add("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      const slice = filteredProducts.slice(0, visibleLimit);
+      const remaining = filteredProducts.length - slice.length;
+      if (remaining > 0) {
+        loadMoreTrigger.classList.remove("hidden");
+        document.getElementById("remainingCount").textContent = remaining;
+      } else {
+        loadMoreTrigger.classList.add("hidden");
+      }
+
+      const isCompact = gridCols >= 3;
+      const isUltraCompact = gridCols === 4;
+
+      grid.innerHTML = slice.map(p => {
+        const qty = cart[p.sku] || 0;
+        const pricing = getTierPricing(p, qty);
+        const imgUrl = resolveProductImage(p);
+        const fallbackUrl = buildPlaceholderUrl(p);
+        const minWholesale = p.priceBox || p.price100 || p.price50 || p.price10 || pricing.basePrice;
+        const discountPct = pricing.basePrice > minWholesale
+          ? Math.round(((pricing.basePrice - minWholesale) / pricing.basePrice) * 100)
+          : 0;
+
+        return `
+          <div class="bg-white rounded-lg overflow-hidden shadow-xs border border-gray-100 flex flex-col justify-between">
+            <div onclick="openProductDetail('${p.sku}')" class="cursor-pointer">
+              <!-- Ảnh vuông 1:1 -->
+              <div class="relative aspect-square bg-gray-50 overflow-hidden">
+                <img src="${imgUrl}" alt="${p.name}" loading="lazy"
+                  onerror="this.onerror=null;this.src='${fallbackUrl}'"
+                  class="w-full h-full object-cover" />
+
+                <!-- Mã SKU góc trái trên -->
+                <span class="absolute top-1 left-1 bg-black/65 text-white ${isUltraCompact ? "text-[8px] px-1" : "text-[9px] px-1.5"} py-0.5 rounded font-bold leading-none">
+                  ${p.sku}
+                </span>
+
+                <!-- % giảm tối đa khi mua sỉ/thùng -->
+                ${discountPct > 0 && !isUltraCompact ? `
+                  <span class="absolute top-0 right-0 bg-yellow-300 text-red-900 text-[9px] font-extrabold px-1 py-0.5 rounded-bl-md leading-none">
+                    -${discountPct}%
+                  </span>
+                ` : ""}
+
+                <!-- Dải thông tin giá thùng / sỉ sâu ở đáy ảnh -->
+                ${!isUltraCompact ? `
+                  <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent px-1.5 py-0.5">
+                    <span class="text-[9px] text-white font-medium block truncate">
+                      ${p.boxQty ? `Thùng ${p.boxQty}: ` : "Sỉ sâu: "}<b class="text-yellow-300">${formatCurrency(minWholesale)}</b>
+                    </span>
+                  </div>
+                ` : ""}
+              </div>
+
+              <!-- Tên sản phẩm -->
+              <div class="${isCompact ? "p-1.5 pb-0.5" : "p-2 pb-1"}">
+                <h3 class="${isUltraCompact ? "text-[10px] min-h-[26px]" : isCompact ? "text-[11px] min-h-[30px]" : "text-xs min-h-[32px]"} font-medium text-gray-800 line-clamp-2 leading-tight">
+                  ${p.name}
+                </h3>
+              </div>
+            </div>
+
+            <!-- Giá & Nút chọn nhanh -->
+            <div class="${isCompact ? "p-1.5 pt-0.5 space-y-1" : "p-2 pt-1 space-y-1.5"}">
+              <div>
+                <div class="${isUltraCompact ? "text-[11px]" : isCompact ? "text-xs" : "text-sm"} font-extrabold text-[#ee4d2d] leading-none">
+                  ${formatCurrency(pricing.unitPrice)}
+                </div>
+                ${pricing.isDiscounted ? `
+                  <div class="text-[9px] text-emerald-600 font-bold truncate mt-0.5">${pricing.tierLabel}</div>
+                ` : !isUltraCompact ? `
+                  <div class="text-[9px] text-gray-400 truncate mt-0.5">5+ sp: ${formatCurrency(p.price5 || pricing.unitPrice)}</div>
+                ` : ""}
+              </div>
+
+              ${qty === 0 ? `
+                <button onclick="changeQty('${p.sku}', 1)"
+                  class="w-full ${isCompact ? "py-1 text-[11px]" : "py-1.5 text-xs"} rounded-md border border-[#ee4d2d] text-[#ee4d2d] hover:bg-orange-50 active:scale-95 transition font-bold flex items-center justify-center">
+                  ${isUltraCompact ? "+" : "+ Thêm"}
+                </button>
+              ` : `
+                <div class="flex items-center justify-between bg-orange-50 border border-[#ee4d2d] rounded-md overflow-hidden ${isCompact ? "h-6" : "h-7"}">
+                  <button onclick="changeQty('${p.sku}', -1)"
+                    class="${isCompact ? "w-6 text-sm" : "w-7 text-base"} h-full flex items-center justify-center text-[#ee4d2d] font-extrabold active:bg-orange-200">
+                    −
+                  </button>
+                  <span onclick="openProductDetail('${p.sku}')" class="font-extrabold ${isCompact ? "text-[11px]" : "text-xs"} text-gray-900 px-0.5 cursor-pointer">${qty}</span>
+                  <button onclick="changeQty('${p.sku}', 1)"
+                    class="${isCompact ? "w-6 text-sm" : "w-7 text-base"} h-full flex items-center justify-center bg-shopee text-white font-extrabold active:opacity-80">
+                    +
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 8. MODAL CHI TIẾT SẢN PHẨM & CHỌN NHANH THEO NẤC GIÁ SỈ
+    // =========================================================================
+    function openProductDetail(sku) {
+      const p = products.find(item => item.sku === sku);
+      if (!p) return;
+      currentDetailSku = sku;
+
+      document.getElementById("detailImg").src = resolveProductImage(p);
+      document.getElementById("detailImg").onerror = function() {
+        this.onerror = null;
+        this.src = buildPlaceholderUrl(p);
+      };
+      document.getElementById("detailSkuBadge").textContent = `SKU: ${p.sku}`;
+      document.getElementById("detailBoxSpecBadge").textContent = p.boxQty ? `Quy cách: ${p.boxQty} sp/thùng` : "Bán sỉ & lẻ";
+      document.getElementById("detailCategory").textContent = p.category || "Sản phẩm";
+      document.getElementById("detailName").textContent = p.name;
+
+      refreshProductDetailState();
+      document.getElementById("productDetailModal").classList.remove("hidden");
+    }
+
+    function refreshProductDetailState() {
+      if (!currentDetailSku) return;
+      const p = products.find(item => item.sku === currentDetailSku);
+      if (!p) return;
+
+      const qty = cart[p.sku] || 0;
+      const pricing = getTierPricing(p, qty);
+
+      document.getElementById("detailQtyInput").value = qty;
+      document.getElementById("detailCurrentUnitPrice").textContent = `${formatCurrency(pricing.unitPrice)} / sp`;
+      document.getElementById("detailCurrentTierLabel").textContent = pricing.tierLabel;
+
+      const tiers = [
+        { label: "5+ sp", qty: 5, price: p.price5 },
+        { label: "10+ sp", qty: 10, price: p.price10 },
+        { label: "30+ sp", qty: 30, price: p.price30 },
+        { label: "50+ sp", qty: 50, price: p.price50 },
+        { label: "100+ sp", qty: 100, price: p.price100 },
+        { label: p.boxQty ? `1 Thùng (${p.boxQty})` : "Giá Thùng", qty: p.boxQty || 100, price: p.priceBox, isBox: true }
+      ].filter(t => t.price > 0);
+
+      document.getElementById("detailTierGrid").innerHTML = tiers.map(t => {
+        const isCurrent = pricing.unitPrice === t.price && qty > 0;
+        return `
+          <button onclick="setExactQty('${p.sku}', ${t.qty})"
+            class="p-2 rounded-lg border text-left transition active:scale-95 ${
+              isCurrent
+                ? "bg-shopee text-white border-[#ee4d2d] shadow-xs"
+                : t.isBox
+                  ? "bg-yellow-50 border-yellow-300 text-gray-900 hover:bg-yellow-100"
+                  : "bg-white border-gray-200 text-gray-800 hover:border-[#ee4d2d]"
+            }">
+            <div class="text-[10px] font-bold ${isCurrent ? "text-orange-100" : "text-gray-500"}">${t.label}</div>
+            <div class="text-xs font-extrabold ${isCurrent ? "text-white" : "text-[#ee4d2d]"} mt-0.5">${formatCurrency(t.price)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function adjustDetailQty(delta) {
+      if (!currentDetailSku) return;
+      changeQty(currentDetailSku, delta);
+      refreshProductDetailState();
+    }
+
+    function setDetailQtyDirect(val) {
+      if (!currentDetailSku) return;
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      setExactQty(currentDetailSku, num);
+    }
+
+    function setExactQty(sku, exactQty) {
+      const prev = cart[sku] || 0;
+      if (exactQty <= 0) {
+        delete cart[sku];
+      } else {
+        cart[sku] = exactQty;
+        const p = products.find(item => item.sku === sku);
+        if (p) {
+          const oldTier = getTierPricing(p, prev);
+          const newTier = getTierPricing(p, exactQty);
+          if (newTier.unitPrice < oldTier.unitPrice) {
+            showToast(`🎉 ${sku}: Áp dụng ${newTier.tierLabel} (${formatCurrency(newTier.unitPrice)})`);
+          }
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      renderProductGrid();
+      updateCartUI();
+      refreshProductDetailState();
+    }
+
+    function closeProductDetail() {
+      document.getElementById("productDetailModal").classList.add("hidden");
+      currentDetailSku = null;
+    }
+
+    // =========================================================================
+    // 9. LOGIC GIỎ HÀNG & TỔNG HỢP TIẾT KIỆM
+    // =========================================================================
+    function changeQty(sku, delta) {
+      const current = cart[sku] || 0;
+      const next = current + delta;
+      setExactQty(sku, next);
+    }
+
+    function calculateCartSummary() {
+      let totalQty = 0;
+      let itemTypes = 0;
+      let totalAmount = 0;
+      let totalSaved = 0;
+      const detailedItems = [];
+
+      Object.keys(cart).forEach(sku => {
+        const qty = cart[sku];
+        const p = products.find(item => item.sku === sku);
+        if (!p || qty <= 0) return;
+
+        itemTypes += 1;
+        totalQty += qty;
+
+        const pricing = getTierPricing(p, qty);
+        const lineTotal = pricing.unitPrice * qty;
+        const saved = pricing.basePrice > pricing.unitPrice
+          ? (pricing.basePrice - pricing.unitPrice) * qty
+          : 0;
+
+        totalAmount += lineTotal;
+        totalSaved += saved;
+
+        detailedItems.push({
+          sku: p.sku,
+          name: p.name,
+          qty,
+          unitPrice: pricing.unitPrice,
+          tierLabel: pricing.tierLabel,
+          isDiscounted: pricing.isDiscounted,
+          lineTotal,
+          saved
+        });
+      });
+
+      return { totalQty, itemTypes, totalAmount, totalSaved, detailedItems };
+    }
+
+    function updateCartUI() {
+      const summary = calculateCartSummary();
+
+      const headerBadge = document.getElementById("headerCartBadge");
+      headerBadge.textContent = summary.totalQty;
+      headerBadge.classList.toggle("hidden", summary.totalQty === 0);
+
+      document.getElementById("bottomCartQty").textContent = summary.totalQty;
+      document.getElementById("bottomItemTypes").textContent = summary.itemTypes;
+      document.getElementById("bottomTotalAmount").textContent = formatCurrency(summary.totalAmount);
+
+      const savedBadge = document.getElementById("bottomSavedBadge");
+      if (summary.totalSaved > 0) {
+        savedBadge.textContent = `Tiết kiệm ${formatCurrency(summary.totalSaved)} nhờ giá sỉ`;
+        savedBadge.classList.remove("hidden");
+      } else {
+        savedBadge.classList.add("hidden");
+      }
+
+      document.getElementById("sheetCartCount").textContent = `${summary.totalQty} sp (${summary.itemTypes} mã)`;
+      document.getElementById("sheetSavedAmount").textContent = formatCurrency(summary.totalSaved);
+      document.getElementById("sheetTotalAmount").textContent = formatCurrency(summary.totalAmount);
+
+      renderCartItemsList(summary.detailedItems);
+    }
+
+    function renderCartItemsList(items) {
+      const container = document.getElementById("cartItemsList");
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+            <p class="text-sm font-semibold text-gray-600">Giỏ hàng đang trống</p>
+            <p class="text-xs text-gray-400 mt-1">Bấm + trên sản phẩm hoặc bấm vào ảnh để chọn số lượng sỉ</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const p = products.find(x => x.sku === item.sku);
+        const imgUrl = p ? resolveProductImage(p) : "";
+        const fallbackUrl = p ? buildPlaceholderUrl(p) : "";
+
+        return `
+          <div class="flex gap-2.5 p-2.5 bg-white rounded-xl border border-gray-200 shadow-2xs">
+            <img src="${imgUrl}" alt="${item.name}"
+              onerror="this.onerror=null;this.src='${fallbackUrl}'"
+              class="w-14 h-14 rounded-lg object-cover bg-gray-100 shrink-0" />
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-1">
+                <span class="text-[10px] font-bold text-gray-500">SKU: ${item.sku}</span>
+                <button onclick="setExactQty('${item.sku}', 0)" class="text-[11px] text-gray-400 hover:text-red-500">Xóa</button>
+              </div>
+              <h4 class="text-xs font-semibold text-gray-800 truncate">${item.name}</h4>
+
+              <div class="mt-1 flex items-center justify-between gap-1">
+                <div>
+                  <span class="text-xs font-extrabold text-[#ee4d2d]">${formatCurrency(item.unitPrice)}</span>
+                  <span class="block text-[10px] ${item.isDiscounted ? "text-emerald-600 font-bold" : "text-gray-400"}">
+                    ${item.tierLabel}
+                  </span>
+                </div>
+
+                <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden h-7">
+                  <button onclick="changeQty('${item.sku}', -1)" class="w-7 h-full bg-gray-50 font-bold text-gray-700">−</button>
+                  <input type="number" min="1" value="${item.qty}" onchange="setExactQty('${item.sku}', parseInt(this.value,10)||1)"
+                    class="w-10 text-center text-xs font-extrabold focus:outline-none" />
+                  <button onclick="changeQty('${item.sku}', 1)" class="w-7 h-full bg-gray-50 font-bold text-[#ee4d2d]">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clearCart() {
+      cart = {};
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      renderProductGrid();
+      updateCartUI();
+      showToast("Đã làm trống giỏ hàng");
+    }
+
+    // =========================================================================
+    // 10. BOTTOM SHEET & LƯU THÔNG TIN KHÁCH HÀNG
+    // =========================================================================
+    function openCartSheet() {
+      updateCartUI();
+      const overlay = document.getElementById("cartSheetOverlay");
+      const panel = document.getElementById("cartSheetPanel");
+      overlay.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        overlay.classList.remove("opacity-0");
+        panel.classList.remove("translate-y-full");
+      });
+    }
+
+    function closeCartSheet() {
+      const overlay = document.getElementById("cartSheetOverlay");
+      const panel = document.getElementById("cartSheetPanel");
+      overlay.classList.add("opacity-0");
+      panel.classList.add("translate-y-full");
+      setTimeout(() => overlay.classList.add("hidden"), 280);
+    }
+
+    function setupCustomerAutoSave() {
+      ["custName", "custPhone", "custAddress", "custNote"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          if (id === "custPhone") {
+            const norm = normalizePhone(document.getElementById("custPhone").value);
+            document.getElementById("phoneHint").textContent = norm
+              ? `Số chuẩn hóa: ${norm} (${norm.length}/10 số)`
+              : "Chuẩn hóa 10 số, giữ nguyên số 0 đầu";
+          }
+          saveCustomerInfo();
+        });
+      });
+    }
+
+    function saveCustomerInfo() {
+      const data = {
+        name: document.getElementById("custName").value.trim(),
+        phone: normalizePhone(document.getElementById("custPhone").value),
+        address: document.getElementById("custAddress").value.trim(),
+        note: document.getElementById("custNote").value.trim()
+      };
+      localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(data));
+      return data;
+    }
+
+    // =========================================================================
+    // 11. CHỐT ĐƠN, GHI GOOGLE SHEETS (Don_Hang) & XUẤT ZALO / CSV
+    // =========================================================================
+    function generateOrderCode() {
+      const now = new Date();
+      const yy = String(now.getFullYear()).slice(-2);
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `BBM-${yy}${mm}${dd}-${rand}`;
+    }
+
+    function formatOrderTime(date) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    async function submitOrder() {
+      const summary = calculateCartSummary();
+      if (summary.detailedItems.length === 0) {
+        showToast("⚠️ Giỏ hàng đang trống, vui lòng chọn sản phẩm!");
+        return;
+      }
+
+      const cust = saveCustomerInfo();
+      document.getElementById("custPhone").value = cust.phone;
+
+      if (!cust.name) {
+        showToast("⚠️ Vui lòng nhập Họ tên người nhận");
+        document.getElementById("custName").focus();
+        return;
+      }
+      if (!cust.phone || cust.phone.length < 10) {
+        showToast("⚠️ Vui lòng nhập đủ 10 số điện thoại");
+        document.getElementById("custPhone").focus();
+        return;
+      }
+      if (!cust.address) {
+        showToast("⚠️ Vui lòng nhập Địa chỉ nhận hàng");
+        document.getElementById("custAddress").focus();
+        return;
+      }
+
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "ĐANG GỬI ĐƠN HÀNG...";
+
+      const orderCode = generateOrderCode();
+      const orderTime = formatOrderTime(new Date());
+
+      const orderPayload = {
+        orderCode,
+        orderTime,
+        customerName: cust.name,
+        customerPhone: cust.phone,
+        customerAddress: cust.address,
+        note: cust.note,
+        totalQty: summary.totalQty,
+        totalSaved: summary.totalSaved,
+        totalAmount: summary.totalAmount,
+        items: summary.detailedItems.map(i => ({
+          sku: i.sku,
+          name: i.name,
+          unitPrice: i.unitPrice,
+          qty: i.qty,
+          lineTotal: i.lineTotal,
+          tierLabel: i.tierLabel
+        }))
+      };
+
+      lastCompletedOrder = orderPayload;
+
+      const scriptUrl = (localStorage.getItem(STORAGE_KEYS.APPS_SCRIPT_URL) || "").trim();
+      let syncMsg = "Đơn đã tạo sẵn sàng gửi Zalo xác nhận";
+
+      if (scriptUrl) {
+        try {
+          await fetch(scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(orderPayload)
+          });
+          syncMsg = "✓ Đã ghi tự động vào sheet Don_Hang của Bin Bin Mart";
+        } catch (err) {
+          syncMsg = "Đã tạo đơn (Vui lòng bấm Copy gửi Zalo cho Shop)";
+        }
+      }
+
+      cart = {};
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      renderProductGrid();
+      updateCartUI();
+      closeCartSheet();
+
+      btn.disabled = false;
+      btn.innerHTML = `<span>ĐẶT HÀNG NGAY</span>`;
+
+      showSuccessScreen(orderPayload, syncMsg);
+    }
+
+    function buildZaloReceiptText(order) {
+      const lines = [
+        `🛒 ĐƠN HÀNG BIN BIN MART`,
+        `Mã đơn: ${order.orderCode}`,
+        `Thời gian: ${order.orderTime}`,
+        `------------------------`,
+        `👤 Khách: ${order.customerName}`,
+        `📞 SĐT: ${order.customerPhone}`,
+        `📍 Đ/c: ${order.customerAddress}`,
+        order.note ? `📝 Ghi chú: ${order.note}` : null,
+        `------------------------`,
+        `📦 CHI TIẾT ĐƠN (${order.totalQty} sp):`
+      ].filter(Boolean);
+
+      order.items.forEach((item, idx) => {
+        lines.push(
+          `${idx + 1}. [${item.sku}] ${item.name}\n   ${item.qty} x ${formatCurrency(item.unitPrice)} (${item.tierLabel}) = ${formatCurrency(item.lineTotal)}`
+        );
+      });
+
+      lines.push(`------------------------`);
+      if (order.totalSaved > 0) {
+        lines.push(`✨ Tiết kiệm giá sỉ: -${formatCurrency(order.totalSaved)}`);
+      }
+      lines.push(`💰 TỔNG ĐƠN (COD): ${formatCurrency(order.totalAmount)}`);
+
+      return lines.join("\n");
+    }
+
+    function showSuccessScreen(order, syncMsg) {
+      document.getElementById("orderSyncStatus").textContent = syncMsg;
+      document.getElementById("successOrderCode").textContent = order.orderCode;
+      document.getElementById("orderReceiptPreview").textContent = buildZaloReceiptText(order);
+      document.getElementById("successModal").classList.remove("hidden");
+    }
+
+    function closeSuccessModal() {
+      document.getElementById("successModal").classList.add("hidden");
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    function copyOrderToZalo() {
+      if (!lastCompletedOrder) return;
+      copyTextFallback(buildZaloReceiptText(lastCompletedOrder));
+      showToast("✅ Đã copy đơn! Hãy dán vào khung chat Zalo cho Shop");
+    }
+
+    function downloadOrderCSV() {
+      if (!lastCompletedOrder) return;
+      const o = lastCompletedOrder;
+      // Cột chuẩn khớp sheet Don_Hang của Bin Bin Mart
+      const headers = [
+        "Thời gian đặt đơn",
+        "Người nhận",
+        "SĐT",
+        "Địa chỉ 2 cấp",
+        "Mã SKU",
+        "Tên Sản Phẩm",
+        "Đơn Giá",
+        "Số Lượng",
+        "Thành tiền",
+        "Tổng Đơn (COD)",
+        "Ghi chú"
+      ];
+
+      const escapeCsv = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+      const rows = o.items.map(item => [
+        o.orderTime,
+        o.customerName,
+        `'${o.customerPhone}`,
+        o.customerAddress,
+        item.sku,
+        item.name,
+        item.unitPrice,
+        item.qty,
+        item.lineTotal,
+        o.totalAmount,
+        o.note || ""
+      ].map(escapeCsv).join(","));
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${o.orderCode}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("📊 Đã tải file CSV chuẩn Excel!");
+    }
+
+    // =========================================================================
+    // 12. ĐỒNG BỘ DỮ LIỆU TỪ GOOGLE SHEETS & GOOGLE DRIVE (800+ SẢN PHẨM)
+    // =========================================================================
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function saveAdminSettings() {
+      const scriptUrl = document.getElementById("appsScriptUrlInput").value.trim();
+      const sheetUrl = document.getElementById("googleSheetUrlInput").value.trim();
+      const imgPrefix = document.getElementById("imageBasePrefixInput").value.trim();
+
+      localStorage.setItem(STORAGE_KEYS.APPS_SCRIPT_URL, scriptUrl);
+      localStorage.setItem(STORAGE_KEYS.SHEET_URL, sheetUrl);
+      localStorage.setItem(STORAGE_KEYS.IMG_PREFIX, imgPrefix);
+
+      renderProductGrid();
+      showToast("💾 Đã lưu cấu hình đồng bộ!");
+      closeAdminModal();
+    }
+
+    function parseNum(val) {
+      if (typeof val === "number") return Math.round(val);
+      const cleaned = String(val || "").replace(/[^\d.-]/g, "");
+      return Math.round(Number(cleaned) || 0);
+    }
+
+    // Chuẩn hóa dòng dữ liệu từ sheet 'Data' của file Danh_Sach_San_Pham.xlsx
+    function mapRawSheetRow(raw, idx) {
+      const getVal = (...keys) => {
+        for (const k of keys) {
+          for (const rawKey of Object.keys(raw)) {
+            if (rawKey.trim().toLowerCase() === k.toLowerCase()) {
+              return raw[rawKey];
+            }
+          }
+        }
+        return "";
+      };
+
+      const sku = String(getVal("mã sản phẩm", "sku", "ma san pham") || `SP${idx + 1}`).trim();
+      const name = String(getVal("tên sản phẩm", "name", "ten san pham") || "").trim();
+      const category = String(getVal("phân loại", "category", "phan loai") || "Khác").trim();
+      const boxQty = parseNum(getVal("quy cách", "quy cach", "box_qty"));
+      const priceBox = parseNum(getVal("giá thùng", "gia thung", "price_box"));
+      const price100 = parseNum(getVal("100 pcs", "100pcs"));
+      const price50 = parseNum(getVal("50 pcs", "50pcs"));
+      const price30 = parseNum(getVal("30 pcs", "30pcs"));
+      const price10 = parseNum(getVal("10pcs", "10 pcs"));
+      const price5 = parseNum(getVal("5 pcs", "5pcs", "giá ưu đãi 1"));
+      const imageName = String(getVal("tên ảnh", "ten anh", "image") || `${sku}.jpg`).trim();
+      const imageUrl = String(raw.imageUrl || "").trim();
+
+      return {
+        sku,
+        category,
+        name,
+        boxQty,
+        priceBox,
+        price100,
+        price50,
+        price30,
+        price10,
+        price5,
+        imageName,
+        imageUrl
+      };
+    }
+
+    async function testAndSyncAppsScript() {
+      const url = document.getElementById("appsScriptUrlInput").value.trim();
+      if (!url) {
+        showToast("⚠️ Vui lòng dán URL Google Apps Script Web App");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.APPS_SCRIPT_URL, url);
+      await syncFromGoogleSheet(true);
+    }
+
+    async function syncFromGoogleSheet(notify = true) {
+      const scriptUrl = (localStorage.getItem(STORAGE_KEYS.APPS_SCRIPT_URL) || "").trim();
+      if (!scriptUrl) {
+        if (notify) openAdminModal();
+        return;
+      }
+
+      const btn = document.getElementById("syncQuickBtn");
+      btn.classList.add("animate-spin");
+      if (notify) showToast("⏳ Đang tải sản phẩm & ảnh từ Google Drive...");
+
+      try {
+        const res = await fetch(scriptUrl);
+        const data = await res.json();
+        if (data && Array.isArray(data.products) && data.products.length > 0) {
+          products = data.products
+            .map((row, idx) => mapRawSheetRow(row, idx))
+            .filter(p => p.name);
+
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+          renderCategories();
+          applyFilterAndRender(true);
+          updateCartUI();
+          document.getElementById("headerSubtitle").textContent = `Đã đồng bộ ${products.length} mã hàng từ kho`;
+          if (notify) showToast(`🎉 Đã nạp thành công ${products.length} sản phẩm!`);
+        } else if (notify) {
+          showToast("⚠️ Không tìm thấy dữ liệu trong sheet Data");
+        }
+      } catch (e) {
+        if (notify) showToast("❌ Lỗi kết nối Apps Script (Kiểm tra quyền 'Bất kỳ ai')");
+      } finally {
+        btn.classList.remove("animate-spin");
+      }
+    }
+
+    // Đọc trực tiếp từ Google Sheets công khai qua Google Visualization JSON endpoint
+    async function loadFromPublicGoogleSheet() {
+      const rawUrl = document.getElementById("googleSheetUrlInput").value.trim();
+      const match = rawUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (!match) {
+        showToast("⚠️ Link Google Sheets không hợp lệ");
+        return;
+      }
+      const sheetId = match[1];
+      localStorage.setItem(STORAGE_KEYS.SHEET_URL, rawUrl);
+      const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=Data`;
+
+      try {
+        showToast("⏳ Đang đọc bảng giá từ Google Sheets...");
+        const res = await fetch(gvizUrl);
+        const text = await res.text();
+        const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+        const parsed = JSON.parse(jsonStr);
+        const cols = parsed.table.cols.map(c => c.label || "");
+        const rows = parsed.table.rows || [];
+
+        const mapped = rows.map((r, idx) => {
+          const obj = {};
+          cols.forEach((colName, cIdx) => {
+            const cell = r.c[cIdx];
+            obj[colName] = cell ? (cell.v ?? "") : "";
+          });
+          return mapRawSheetRow(obj, idx);
+        }).filter(p => p.name);
+
+        if (mapped.length === 0) {
+          showToast("⚠️ Không đọc được dòng nào từ sheet Data");
+          return;
+        }
+
+        products = mapped;
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        renderCategories();
+        applyFilterAndRender(true);
+        updateCartUI();
+        showToast(`🎉 Đã nạp ${products.length} mã hàng từ Google Sheets!`);
+      } catch (e) {
+        showToast("❌ Không đọc được Sheets (Hãy bật chia sẻ 'Bất kỳ ai có đường liên kết')");
+      }
+    }
+
+    function resetToSampleProducts() {
+      products = [...SAMPLE_PRODUCTS];
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+      renderCategories();
+      applyFilterAndRender(true);
+      updateCartUI();
+      showToast("✅ Đã nạp lại 24 sản phẩm mẫu Bin Bin Mart");
+    }
+
+    function toggleAppsScriptCode() {
+      document.getElementById("appsScriptBox").classList.toggle("hidden");
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById("appsScriptCodeText").textContent;
+      copyTextFallback(code);
+      showToast("📋 Đã copy mã Google Apps Script!");
+    }
+  </script>
+</body>
+</html>
